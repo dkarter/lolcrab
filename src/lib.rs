@@ -390,8 +390,7 @@ impl From<Opt> for Lolcrab {
                         process::exit(1);
                     }),
             )
-        } else if cmd.random_colors.is_some() {
-            let n = cmd.random_colors.unwrap();
+        } else if let Some(n) = cmd.random_colors {
             let colors = (0..n).map(|_| random_color()).collect::<Vec<_>>();
             Box::new(
                 colorgrad::GradientBuilder::new()
