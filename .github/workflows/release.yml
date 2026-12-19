@@ -1,15 +1,21 @@
 name: Release
 
-permissions:
-  contents: write
+permissions: {}
 
 on:
   push:
     tags:
       - v[0-9]+.*
 
+# Runs that release or deploy wait for each other instead of being cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   upload-assets:
+    permissions:
+      contents: write
     strategy:
       matrix:
         include:
@@ -22,9 +28,12 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
-      - uses: taiki-e/upload-rust-binary-action@bfd53feda68377e57c4362dfd49545acf045efbd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: taiki-e/upload-rust-binary-action@v1.30.2 # immutable release
         with:
           # (required)
           bin: lolcrab
